@@ -6,10 +6,9 @@ import { Id, ILynqaClient, LynqaClient, RunStatus, Test, TestRunContext } from '
 const TEST_TIMEOUT = 1000 * 60 * 30
 
 export async function run() {
-  const client: ILynqaClient = new LynqaClient(
-    core.getInput('lynqa-api-url', { required: true }),
-    core.getInput('lynqa-api-key', { required: true })
-  )
+  const lynqaApiUrl = core.getInput('lynqa-api-url', { required: true })
+  const lynqaUrl = lynqaApiUrl.replace(/\/api\/?$/, '')
+  const client: ILynqaClient = new LynqaClient(lynqaApiUrl, core.getInput('lynqa-api-key', { required: true }))
 
   const directory = core.getInput('directory', { required: true })
   const files = findJsonFiles(directory)
@@ -78,7 +77,9 @@ export async function run() {
           currentRunId = testRunId
           currentLabel = label
 
-          core.info(`[${label}] [${new Date().toISOString()}] TestRun created: ${testRunId}`)
+          core.info(
+            `[${label}] [${new Date().toISOString()}] TestRun created: ${testRunId} (${lynqaUrl}/test-run/${testRunId})`
+          )
 
           try {
             const status = await waitForCompletion(client, testRunId, label, () => shouldStop)
