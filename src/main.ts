@@ -27,7 +27,7 @@ export async function run() {
     if (currentRunId) {
       core.info(`[${currentLabel}] Received ${signal}. Stopping test ${currentRunId}...`)
       try {
-        await client.stopTestRuns!(currentRunId)
+        await client.stopTestRuns!(String(currentRunId))
       } catch (e) {
         core.warning(`[${currentLabel}] Failed to stop: ${(e as Error).message}`)
       }
@@ -138,7 +138,7 @@ async function waitForCompletion(
   const start = Date.now()
 
   while (Date.now() - start < TEST_TIMEOUT && !shouldStop()) {
-    const { status, stepStatuses } = await client.getTestRunFullStatus(id)
+    const { status, stepStatuses } = await client.getTestRunFullStatus(String(id))
 
     if ([RunStatus.RUNNING, RunStatus.WAITING].includes(status)) {
       const done = stepStatuses.filter((s) => s.end !== undefined).length

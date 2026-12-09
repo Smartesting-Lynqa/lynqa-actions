@@ -83,22 +83,25 @@ describe('GitHub Action run()', () => {
   })
 
   it('should succeed when test run finishes with SUCCESS', async () => {
+    const getTestRunFullStatusMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        status: RunStatus.RUNNING,
+        stepStatuses: []
+      })
+      .mockResolvedValueOnce({
+        status: RunStatus.SUCCESS,
+        stepStatuses: []
+      })
+
     MockedLynqaClient.mockImplementation(() => ({
-      addTestRun: jest.fn().mockResolvedValue('RUN_ID'),
-      getTestRunFullStatus: jest
-        .fn()
-        .mockResolvedValueOnce({
-          status: RunStatus.RUNNING,
-          stepStatuses: []
-        })
-        .mockResolvedValueOnce({
-          status: RunStatus.SUCCESS,
-          stepStatuses: []
-        })
+      addTestRun: jest.fn().mockResolvedValue(123),
+      getTestRunFullStatus: getTestRunFullStatusMock
     }))
 
     await run()
 
+    expect(getTestRunFullStatusMock).toHaveBeenCalledWith('123')
     expect(setFailed).not.toHaveBeenCalled()
     expect(info).toHaveBeenCalledWith('✅ All tests succeeded')
   })
